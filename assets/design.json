@@ -36,31 +36,31 @@
     {
       "id": "hour",
       "suit": "spades",
-      "x": 53,
-      "y": 143,
-      "width": 110,
-      "height": 147,
-      "angle": -7,
+      "x": 10,
+      "y": 164,
+      "width": 134,
+      "height": 179,
+      "angle": -2,
       "salt": 137
     },
     {
       "id": "tens",
       "suit": "hearts",
-      "x": 170,
-      "y": 137,
-      "width": 110,
-      "height": 147,
+      "x": 152,
+      "y": 150,
+      "width": 146,
+      "height": 195,
       "angle": 0,
       "salt": 941
     },
     {
       "id": "ones",
       "suit": "diamonds",
-      "x": 287,
-      "y": 143,
-      "width": 110,
-      "height": 147,
-      "angle": 7,
+      "x": 306,
+      "y": 164,
+      "width": 134,
+      "height": 179,
+      "angle": 2,
       "salt": 1877
     }
   ],
@@ -68,26 +68,71 @@
     {
       "id": 1,
       "name": "Left",
-      "x": 100,
-      "y": 323,
-      "size": 72,
-      "provider": "WATCH_BATTERY"
+      "x": 79,
+      "y": 334,
+      "size": 96,
+      "provider": "WATCH_BATTERY",
+      "iconX": 20
     },
     {
       "id": 2,
       "name": "Center",
-      "x": 189,
-      "y": 343,
-      "size": 72,
-      "provider": "STEP_COUNT"
+      "x": 177,
+      "y": 334,
+      "size": 96,
+      "provider": "STEP_COUNT",
+      "iconX": 14
     },
     {
       "id": 3,
       "name": "Right",
-      "x": 278,
-      "y": 323,
-      "size": 72,
-      "provider": "HEART_RATE"
+      "x": 275,
+      "y": 334,
+      "size": 96,
+      "provider": "HEART_RATE",
+      "iconX": 26
     }
-  ]
+  ],
+  "scoreDisplay": {
+    "blue": {
+      "x": 56,
+      "y": 70,
+      "width": 174,
+      "height": 70,
+      "fontSize": 45,
+      "pixelScale": 9
+    },
+    "red": {
+      "x": 258,
+      "y": 70,
+      "width": 90,
+      "height": 70,
+      "fontSize": 45,
+      "pixelScale": 9
+    },
+    "times": {
+      "x": 237,
+      "y": 93,
+      "width": 15,
+      "height": 21
+    },
+    "blind": {
+      "x": 355,
+      "y": 83,
+      "width": 40,
+      "height": 40
+    },
+    "tick": {
+      "x": 284,
+      "y": 16,
+      "width": 40,
+      "height": 52
+    }
+  },
+  "complicationRow": {
+    "x": 90,
+    "y": 365,
+    "width": 270,
+    "height": 33
+  }
 }

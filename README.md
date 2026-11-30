@@ -10,6 +10,28 @@ You can supply your own PNG artwork locally. There is no asset downloader.
 
 ![Original placeholder deck on the watch face](docs/images/placeholder-preview.png)
 
+## Readability experiment
+
+This branch previews a tighter layout with larger time digits and a raised
+center card. Native score digits grow from 30 to **45**. The center card is
+**146 × 195** virtual pixels; the outer cards are **134 × 179** with a gentle
+**±2° tilt** to follow the round screen. The cards stay separated, with at least
+**4.9 pixels** between their rotated bounds. The gap from the clock panels to
+the center card is **10 pixels**.
+
+The complications use a compact icon-and-value row below the cards, on a subtle
+dark backing. Each remains independently editable with its own invisible
+96 × 96 tap area; slot IDs and default data sources are preserved. The native
+always-on display stays the same. The browser's Compact complications toggle
+compares this row with the old circle layout; the watch uses the compact row.
+
+![Before and after the readability experiment](docs/images/readability-comparison.png)
+
+Positions and sizes for cards, counters, multiplier, blind badge, and tick
+animation are defined in `assets/design.json`. The native XML generator, image
+renderer, and browser preview use that shared layout. This is an experimental
+layout for review; the comparison uses only original placeholder artwork.
+
 ## Installation and artwork guides
 
 - **[Install on your watch](docs/INSTALL.md)**: download, build, pair over Wi-Fi,
