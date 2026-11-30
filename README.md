@@ -10,6 +10,22 @@ You can supply your own PNG artwork locally. There is no asset downloader.
 
 ![Original placeholder deck on the watch face](docs/images/placeholder-preview.png)
 
+## Installation and artwork guides
+
+- **[Install on your watch](docs/INSTALL.md)**: download, build, pair over Wi-Fi,
+  install, select the face, and update it later.
+- **[Supply your own card art](assets/README.md)**: image sizes, filenames,
+  folder layout, zero images, and optional modifier artwork.
+
+| Artwork | Recommended size | Format |
+| --- | --- | --- |
+| Cards, backs, and zero images | **71 × 95 px** or **142 × 190 px** | PNG; RGBA recommended |
+| Blank modifier backgrounds | **71 × 95 px** or **142 × 190 px** | PNG, without ranks or pips |
+| Seal overlays | **71 × 95 px** or **142 × 190 px** | RGBA PNG with transparent background |
+
+Custom artwork is optional. Start with the included original placeholder deck,
+then replace individual cards when you are ready.
+
 ## What it does
 
 - Hour card: Ace through Queen represent 1–12. Minute cards represent 0–9.
