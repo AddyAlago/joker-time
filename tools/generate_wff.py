@@ -59,7 +59,8 @@ def cards(parent):
             resource=f"card_{slot['suit']}_{value}_"
             options=[]
             for i,kind in enumerate(DESIGN['treatments'][1:]):
-                options.append((f'[CONFIGURATION.modifiers] == "TRUE" && {roll} < 35 && {treatment} == {i}',
+                frequency=' || '.join(f'([CONFIGURATION.frequency_{kind}] == "{name}" && {roll} < {limit})' for name,limit in [('rare',10),('normal',35),('frequent',70),('maximum',100)])
+                options.append((f'[CONFIGURATION.modifiers] == "TRUE" && ({frequency}) && {treatment} == {i}',
                                 lambda b,kind=kind:card_image(b,resource+kind)))
             condition(p,options,lambda b:card_image(b,resource+'standard'))
         possible=range(1,13) if index==0 else range(0,6) if index==1 else range(0,10)
@@ -95,6 +96,10 @@ def main():
     metadata=node(root,'Metadata',key='CLOCK_TYPE',value='DIGITAL')
     config=node(root,'UserConfigurations')
     node(config,'BooleanConfiguration',id='modifiers',displayName='@string/modifiers',defaultValue='TRUE')
+    for kind in DESIGN['treatments'][1:]:
+        setting=node(config,'ListConfiguration',id='frequency_'+kind,displayName='@string/frequency_'+kind,defaultValue='normal')
+        for option in ['off','rare','normal','frequent','maximum']:
+            node(setting,'ListOption',id=option,displayName=f'@string/frequency_{kind}_{option}')
     fonts=node(root,'BitmapFonts');font=node(fonts,'BitmapFont',name='pixel')
     from make_assets import PIXELS
     for char,rows in PIXELS.items():

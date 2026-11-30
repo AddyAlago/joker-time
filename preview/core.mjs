@@ -12,7 +12,7 @@ export function eventMinute(date, slot) {
   return minute;
 }
 
-export function selectCard(date, index, design, chance = design.modifierChance) {
+export function selectCard(date, index, design, chance = design.modifierChance, frequencies = {}) {
   const slot = design.slots[index];
   const value = [date.getHours() % 12 || 12, Math.floor(date.getMinutes()/10), date.getMinutes()%10][index];
   const event = eventMinute(date, slot.id);
@@ -21,9 +21,9 @@ export function selectCard(date, index, design, chance = design.modifierChance) 
     return { value, treatment: 'standard', resource: `zero_${zero}`, name: zero.replaceAll('_', ' ') };
   }
   let treatment = 'standard';
-  if (randomWord(event, slot.salt, 0) % 100 < chance) {
-    treatment = design.treatments[1 + randomWord(event, slot.salt, 1) % (design.treatments.length - 1)];
-  }
+  const candidate = design.treatments[1 + randomWord(event, slot.salt, 1) % (design.treatments.length - 1)];
+  const limit = {off:0, rare:10, normal:35, frequent:70, maximum:100}[frequencies[candidate]] ?? chance;
+  if (randomWord(event, slot.salt, 0) % 100 < limit) treatment = candidate;
   return { value, treatment, resource: `card_${slot.suit}_${value}_${treatment}`, name: treatment.replaceAll('_', ' ') };
 }
 

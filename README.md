@@ -292,3 +292,19 @@ is currently 35%; the preview's percentage control is a review tool.
 Project code and original procedural placeholders: [MIT](LICENSE).
 Gradle wrapper: Apache 2.0; see [NOTICE](NOTICE).
 User-supplied artwork retains its own license and is excluded from this grant.
+
+### Augment frequency settings
+
+Long-press the watch face, tap **Customize** (or the edit icon), then swipe through the settings to find each augment's frequency. The existing Random card treatments switch disables all augments together. Complications remain editable separately.
+
+Each nonzero card first draws one of the 14 augment types equally, then uses that type's frequency setting. A failed draw displays the standard card. This lets you adjust one type without changing the frequency of the others. There is no stacking or reroll every second; artwork holds until that digit changes. Zero cards keep their back/Joker selection.
+
+| Setting | Approximate share of nonzero cards for this type |
+| --- | ---: |
+| Off | 0% |
+| Rare | 0.7% |
+| Normal (default) | 2.5% |
+| Frequent | 5% |
+| Maximum | 7.1% |
+
+With all types Normal, 35% of nonzero cards have an augment, matching the original behavior. With all types Maximum, every nonzero card has one. The browser preview's Individual augment frequencies controls simulate these settings; its global chance slider supplies the default for types you have not overridden. Settings apply across all three clock cards and do not affect the always-on display.
