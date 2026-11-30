@@ -38,17 +38,22 @@ def face(date,ambient=False,forced=None):
         for key,name in [('times','score_times'),('blind','blind_am' if date.hour<12 else 'blind_pm')]:
             box=scores[key];place(im,name,(box['x'],box['y'],box['width'],box['height']))
         box=scores['tick'];place(im,'tick_0',(box['x'],box['y'],box['width'],box['height']))
+        row=DESIGN['complicationRow']
+        place(im,'complication_backing',(row['x'],row['y'],row['width'],row['height']))
         for i,c in enumerate(DESIGN['complications']):
-            x,y=c['x'],c['y'];place(im,'complication_ring',(x,y,72,72))
+            value=['82%','6240','72'][i];txt=pixel_text(value,3,'#eee5cc')
+            center=c['x']+c['size']/2;start=round(center-(18+7+txt.width)/2)
+            cx=start+9;cy=row['y']+17
             d=ImageDraw.Draw(im)
             if i==0:
-                d.rectangle((x+22,y+14,x+47,y+27),outline='#eee5cc',width=2)
-                d.rectangle((x+25,y+17,x+42,y+24),fill='#97d572')
+                d.rectangle((cx-8,cy-4,cx+7,cy+4),outline='#eee5cc',width=1)
+                d.rectangle((cx-6,cy-2,cx+4,cy+2),fill='#97d572')
+                d.rectangle((cx+8,cy-1,cx+9,cy+1),fill='#eee5cc')
             elif i==1:
-                d.ellipse((x+25,y+10,x+32,y+25),fill='#eee5cc');d.ellipse((x+37,y+14,x+44,y+29),fill='#eee5cc')
+                d.ellipse((cx-6,cy-5,cx-2,cy+3),fill='#eee5cc');d.ellipse((cx+1,cy-3,cx+5,cy+5),fill='#eee5cc')
             else:
-                d.polygon([(x+36,y+29),(x+23,y+17),(x+26,y+12),(x+32,y+12),(x+36,y+16),(x+40,y+12),(x+46,y+12),(x+49,y+17)],fill='#ee4935')
-            txt=pixel_text(['82%','6240','72'][i],3,'#eee5cc');im.alpha_composite(txt,(x+(72-txt.width)//2,y+42))
+                d.polygon([(cx,cy+6),(cx-8,cy-1),(cx-6,cy-5),(cx-3,cy-5),(cx,cy-2),(cx+3,cy-5),(cx+6,cy-5),(cx+8,cy-1)],fill='#ee4935')
+            im.alpha_composite(txt,(start+25,row['y']+9))
     mask=Image.new('L',(450,450));ImageDraw.Draw(mask).ellipse((0,0,449,449),fill=255);im.putalpha(mask)
     return im
 

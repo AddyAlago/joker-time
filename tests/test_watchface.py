@@ -103,6 +103,20 @@ class WatchfaceTests(unittest.TestCase):
         for ref in refs:
             if not ref.startswith('['):self.assertTrue((resources/f'{ref}.png').exists(),ref)
 
+    def test_compact_row_keeps_three_editable_real_data_slots_and_separate_tap_areas(self):
+        slots=self.tree.findall('.//ComplicationSlot')
+        self.assertEqual({slot.get('slotId') for slot in slots},{'1','2','3'})
+        previous_right=None
+        for slot in sorted(slots,key=lambda item:float(item.get('x'))):
+            self.assertEqual(slot.get('isCustomizable'),'TRUE')
+            x=float(slot.get('x'));width=float(slot.get('width'))
+            self.assertGreaterEqual(width,96)
+            self.assertGreaterEqual(float(slot.get('height')),96)
+            if previous_right is not None:self.assertGreaterEqual(x,previous_right)
+            previous_right=x+width
+            self.assertIsNotNone(slot.find(".//Parameter[@expression='[COMPLICATION.TEXT]']"))
+            self.assertFalse(slot.findall(".//Image[@resource='complication_ring']"))
+
     def test_native_selection_supports_more_than_nine_custom_zero_images(self):
         import generate_wff
         import model

@@ -73,17 +73,22 @@ def complication(scene,config):
            x=config['x'],y=config['y'],width=s,height=s,supportedTypes='SHORT_TEXT RANGED_VALUE MONOCHROMATIC_IMAGE EMPTY',isCustomizable='TRUE')
     hidden_in_ambient(c)
     node(c,'DefaultProviderPolicy',defaultSystemProvider=config['provider'],defaultSystemProviderType='SHORT_TEXT')
-    node(c,'BoundingOval',x=0,y=0,width=s,height=s)
+    node(c,'BoundingRoundBox',x=0,y=0,width=s,height=s,cornerRadius=12)
     for kind in ['SHORT_TEXT','RANGED_VALUE','MONOCHROMATIC_IMAGE','EMPTY']:
         body=node(c,'Complication',type=kind)
-        image(body,'complication_ring',width=s,height=s)
         if kind=='EMPTY':
-            text(body,5,24,62,25,"'+'",24,bitmap=True)
+            node(body,'Group',name=f"EmptySlot{config['id']}",x=0,y=0,width=s,height=s)
         elif kind=='MONOCHROMATIC_IMAGE':
-            image(body,'[COMPLICATION.MONOCHROMATIC_IMAGE]',x=19,y=19,width=34,height=34,tintColor='#fff4e5cf')
+            image(body,'[COMPLICATION.MONOCHROMATIC_IMAGE]',x=36,y=36,width=24,height=24,tintColor='#fff4e5cf')
         else:
-            image(body,'[COMPLICATION.MONOCHROMATIC_IMAGE]',x=25,y=10,width=22,height=22,tintColor='#fff4e5cf')
-            text(body,4,35,64,26,'[COMPLICATION.TEXT]',20)
+            icon_x=config['iconX']
+            condition(body,[
+                ('[COMPLICATION.TITLE] == "Steps"',lambda p:image(p,'complication_steps',x=icon_x,y=38,width=18,height=18)),
+                ('[COMPLICATION.TITLE] == "BPM"',lambda p:image(p,'complication_heart',x=icon_x,y=38,width=18,height=18)),
+                ('textLength([COMPLICATION.TITLE]) > 0 && [COMPLICATION.TITLE] != "/EMPTY/"',
+                 lambda p:text(p,max(0,icon_x-6),41,30,16,'[COMPLICATION.TITLE]',9))
+            ],lambda p:image(p,'[COMPLICATION.MONOCHROMATIC_IMAGE]',x=icon_x,y=38,width=18,height=18,tintColor='#fff4e5cf'))
+            text(body,32,34,56,26,'[COMPLICATION.TEXT]',20)
 
 def main():
     root=E.Element('WatchFace',width='450',height='450',clipShape='CIRCLE')
@@ -116,6 +121,7 @@ def main():
     node(tick,'AnimationController',play='ON_NEXT_SECOND',repeat='FALSE',loopCount=1,beforePlaying='HIDE',afterPlaying='HIDE')
     sequence=node(tick,'SequenceImages',frameRate=15,loopCount=1)
     for frame in range(10):node(sequence,'Image',resource=f'tick_{frame}')
+    image(active,'complication_backing',**DESIGN['complicationRow'])
     for config in DESIGN['complications']:complication(scene,config)
     ambient=node(scene,'Group',name='AlwaysOn',x=0,y=0,width=450,height=450,alpha=0)
     node(ambient,'Variant',mode='AMBIENT',target='alpha',value=255)

@@ -194,6 +194,16 @@ def main():
     d.ellipse((2,4,70,71),fill='#001f18')
     d.ellipse((1,1,69,69),fill='#04271e',outline='#eee6c8',width=2)
     save(ring,'complication_ring')
+    row=DESIGN['complicationRow']
+    backing=Image.new('RGBA',(row['width'],row['height']))
+    ImageDraw.Draw(backing).rounded_rectangle((0,0,row['width']-1,row['height']-1),radius=8,fill=(0,18,12,148))
+    save(backing,'complication_backing')
+    steps=Image.new('RGBA',(18,18));d=ImageDraw.Draw(steps)
+    d.ellipse((3,3,7,11),fill='#eee5cc');d.ellipse((10,5,14,13),fill='#eee5cc')
+    save(steps,'complication_steps')
+    heart=Image.new('RGBA',(18,18));d=ImageDraw.Draw(heart)
+    d.polygon([(9,15),(1,8),(3,4),(6,4),(9,7),(12,4),(15,4),(17,8)],fill='#ee4935')
+    save(heart,'complication_heart')
     manifest={'design':DESIGN,'cardSize':SIZE,'glyphs':PIXELS}
     (ROOT/'preview/assets.json').write_text(json.dumps(manifest,indent=2)+'\n')
     files=list(OUT.glob('*.png'))

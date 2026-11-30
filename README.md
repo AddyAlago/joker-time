@@ -19,8 +19,11 @@ center card. Native score digits grow from 30 to **45**. The center card is
 **4.9 pixels** between their rotated bounds. The gap from the clock panels to
 the center card is **10 pixels**.
 
-The card bottoms tuck behind the foreground complications. Complication
-positions and the always-on display stay the same.
+The complications use a compact icon-and-value row below the cards, on a subtle
+dark backing. Each remains independently editable with its own invisible
+96 × 96 tap area; slot IDs and default data sources are preserved. The native
+always-on display stays the same. The browser's Compact complications toggle
+compares this row with the old circle layout; the watch uses the compact row.
 
 ![Before and after the readability experiment](docs/images/readability-comparison.png)
 
