@@ -24,6 +24,17 @@ $('chance').addEventListener('input',()=>{$('chance-label').textContent=$('chanc
 $('ambient').addEventListener('change',()=>{document.body.dataset.ambient=$('ambient').checked;});
 for(const treatment of design.treatments){const o=document.createElement('option');o.value=treatment;o.textContent=treatment.replaceAll('_',' ');$('finish').append(o);}
 for(const item of design.zeroPool){const o=document.createElement('option');o.value=item;o.textContent=item.replaceAll('_',' ');$('zero').append(o);}
+const frequencies={};
+for(const kind of design.treatments.slice(1)) {
+  const field=document.createElement('div');field.className='field';
+  const label=document.createElement('label'),select=document.createElement('select');
+  select.id='frequency_'+kind;label.htmlFor=select.id;label.textContent=kind.replaceAll('_',' ');
+  for(const value of ['off','rare','normal','frequent','maximum']) {
+    const option=document.createElement('option');option.value=value;option.textContent=value;option.selected=value==='normal';select.append(option);
+  }
+  select.addEventListener('change',()=>{frequencies[kind]=select.value;});
+  field.append(label,select);$('frequencies').append(field);
+}
 function figure(container,name,label){const f=document.createElement('figure'),im=document.createElement('img'),cap=document.createElement('figcaption');im.src=path+name+'.png?v='+assetVersion;im.alt=label;im.loading='lazy';im.width=71;im.height=95;cap.textContent=label;f.append(im,cap);$(container).append(f);}
 for(let rank=1;rank<=12;rank++)figure('ranks',`card_spades_${rank}_standard`,['','Ace',2,3,4,5,6,7,8,9,10,'Jack','Queen'][rank]);
 for(const name of design.zeroPool)figure('jokers','zero_'+name,name.replaceAll('_',' '));
@@ -52,7 +63,7 @@ function compactComplications(){
 function render(now){
   const date=chosenDate(now);ctx.clearRect(0,0,450,450);ctx.fillStyle='#000';ctx.fillRect(0,0,450,450);
   const selected=design.slots.map((slot,index)=>{
-    const card=selectCard(date,index,design,Number($('chance').value));
+    const card=selectCard(date,index,design,Number($('chance').value),frequencies);
     if(card.value===0&&$('zero').value!=='random'){card.resource='zero_'+$('zero').value;card.name=$('zero').value.replaceAll('_',' ');}
     if(card.value!==0&&$('finish').value!=='random'){card.treatment=$('finish').value;card.name=card.treatment.replaceAll('_',' ');card.resource=`card_${slot.suit}_${card.value}_${card.treatment}`;}
     return card;

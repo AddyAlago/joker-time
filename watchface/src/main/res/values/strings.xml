@@ -5,4 +5,23 @@
     <string name="complication_1">Left complication</string>
     <string name="complication_2">Center complication</string>
     <string name="complication_3">Right complication</string>
+    <string name="frequency_bonus">Bonus frequency</string>
+    <string name="frequency_mult">Mult frequency</string>
+    <string name="frequency_wild">Wild frequency</string>
+    <string name="frequency_glass">Glass frequency</string>
+    <string name="frequency_steel">Steel frequency</string>
+    <string name="frequency_gold">Gold frequency</string>
+    <string name="frequency_lucky">Lucky frequency</string>
+    <string name="frequency_foil">Foil frequency</string>
+    <string name="frequency_holographic">Holographic frequency</string>
+    <string name="frequency_polychrome">Polychrome frequency</string>
+    <string name="frequency_gold_seal">Gold Seal frequency</string>
+    <string name="frequency_red_seal">Red Seal frequency</string>
+    <string name="frequency_blue_seal">Blue Seal frequency</string>
+    <string name="frequency_purple_seal">Purple Seal frequency</string>
+    <string name="frequency_off">Off</string>
+    <string name="frequency_rare">Rare</string>
+    <string name="frequency_normal">Normal</string>
+    <string name="frequency_frequent">Frequent</string>
+    <string name="frequency_maximum">Maximum</string>
 </resources>

@@ -50,3 +50,23 @@ test('expanded custom zero pool can select every configured image',()=>{
   for(let minute=0;minute<1440*3;minute+=10)seen.add(selectCard(new Date(2026,10,1,0,minute),2,expanded).resource);
   assert.deepEqual(seen,new Set(expanded.zeroPool.map(name=>'zero_'+name)));
 });
+
+test('individual frequency settings preserve defaults, isolate types, and leave zeros alone',()=>{
+  const off=Object.fromEntries(design.treatments.slice(1).map(kind=>[kind,'off']));
+  const maximum=Object.fromEntries(design.treatments.slice(1).map(kind=>[kind,'maximum']));
+  const normal=Object.fromEntries(design.treatments.slice(1).map(kind=>[kind,'normal']));
+  for(let minute=0;minute<1440;minute++) {
+    const date=new Date(2026,10,30,0,minute);
+    for(let i=0;i<3;i++) {
+      const original=selectCard(date,i,design);
+      assert.deepEqual(selectCard(date,i,design,35,normal),original);
+      const disabled=selectCard(date,i,design,35,off);
+      const enabled=selectCard(date,i,design,35,maximum);
+      if(original.value===0) { assert.deepEqual(disabled,original);assert.deepEqual(enabled,original); }
+      else { assert.equal(disabled.treatment,'standard');assert.notEqual(enabled.treatment,'standard'); }
+      const withoutGold=selectCard(date,i,design,35,{gold:'off'});
+      if(original.treatment!=='gold') assert.deepEqual(withoutGold,original);
+      else assert.equal(withoutGold.treatment,'standard');
+    }
+  }
+});
