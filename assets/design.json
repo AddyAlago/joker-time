@@ -36,31 +36,31 @@
     {
       "id": "hour",
       "suit": "spades",
-      "x": 13,
-      "y": 176,
-      "width": 136,
-      "height": 182,
-      "angle": 0,
+      "x": 10,
+      "y": 164,
+      "width": 134,
+      "height": 179,
+      "angle": -2,
       "salt": 137
     },
     {
       "id": "tens",
       "suit": "hearts",
-      "x": 157,
-      "y": 182,
-      "width": 136,
-      "height": 182,
+      "x": 152,
+      "y": 150,
+      "width": 146,
+      "height": 195,
       "angle": 0,
       "salt": 941
     },
     {
       "id": "ones",
       "suit": "diamonds",
-      "x": 301,
-      "y": 176,
-      "width": 136,
-      "height": 182,
-      "angle": 0,
+      "x": 306,
+      "y": 164,
+      "width": 134,
+      "height": 179,
+      "angle": 2,
       "salt": 1877
     }
   ],
@@ -92,36 +92,36 @@
   ],
   "scoreDisplay": {
     "blue": {
-      "x": 62,
-      "y": 66,
-      "width": 164,
-      "height": 62,
-      "fontSize": 40,
-      "pixelScale": 8
+      "x": 56,
+      "y": 70,
+      "width": 174,
+      "height": 70,
+      "fontSize": 45,
+      "pixelScale": 9
     },
     "red": {
-      "x": 255,
-      "y": 66,
-      "width": 84,
-      "height": 62,
-      "fontSize": 40,
-      "pixelScale": 8
+      "x": 258,
+      "y": 70,
+      "width": 90,
+      "height": 70,
+      "fontSize": 45,
+      "pixelScale": 9
     },
     "times": {
-      "x": 234,
-      "y": 86,
+      "x": 237,
+      "y": 93,
       "width": 15,
       "height": 21
     },
     "blind": {
-      "x": 350,
-      "y": 75,
-      "width": 44,
-      "height": 44
+      "x": 355,
+      "y": 83,
+      "width": 40,
+      "height": 40
     },
     "tick": {
-      "x": 277,
-      "y": 12,
+      "x": 284,
+      "y": 16,
       "width": 40,
       "height": 52
     }

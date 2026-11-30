@@ -1,7 +1,7 @@
 import {selectCard,displayTime,blindPeriod} from './core.mjs';
 const {design,glyphs} = await fetch('assets.json').then(r=>r.json());
 const path='../watchface/src/main/res/drawable-nodpi/';
-const assetVersion='readability-1';
+const assetVersion='readability-3';
 const cache=new Map();
 function asset(name){
   if(!cache.has(name)){const im=new Image();im.src=path+name+'.png?v='+assetVersion;cache.set(name,im);}

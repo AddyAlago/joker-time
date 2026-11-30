@@ -12,12 +12,15 @@ You can supply your own PNG artwork locally. There is no asset downloader.
 
 ## Readability experiment
 
-This branch previews larger cards and a larger time display. Cards grow from
-110 × 147 to **136 × 182** virtual pixels, and their lower edges extend behind
-the complications. Native score digits grow from 30 to **40**. The complication
-positions and always-on display stay the same. Cards remain upright with
-**8-pixel gaps**, and the center card sits slightly lower so the cards do not
-overlap each other.
+This branch previews a tighter layout with larger time digits and a raised
+center card. Native score digits grow from 30 to **45**. The center card is
+**146 × 195** virtual pixels; the outer cards are **134 × 179** with a gentle
+**±2° tilt** to follow the round screen. The cards stay separated, with at least
+**4.9 pixels** between their rotated bounds. The gap from the clock panels to
+the center card is **10 pixels**.
+
+The card bottoms tuck behind the foreground complications. Complication
+positions and the always-on display stay the same.
 
 ![Before and after the readability experiment](docs/images/readability-comparison.png)
 
