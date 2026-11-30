@@ -5,7 +5,7 @@ import colorsys
 import json
 import math
 from PIL import Image, ImageDraw, ImageChops
-from card_art import ROOT, ART_DIR, original, background, local_image, JOKERS, RANKS, SUITS
+from card_art import ROOT, ART_DIR, original, background, local_image, zero_card, RANKS, SUITS
 from blind_badges import blind_badge
 
 OUT = ROOT / 'watchface/src/main/res/drawable-nodpi'
@@ -152,10 +152,8 @@ def main():
                 override=local_image(f'overrides/card_{suit.lower()}_{value}_{treatment}.png')
                 if override is not None:im=override
                 save(im,f'card_{suit.lower()}_{value}_{treatment}')
-    save(original('card_back'),'zero_back')
-    for joker in JOKERS:
-        name=joker.lower().replace('-','_')
-        save(original(joker),'zero_'+name)
+    for name in DESIGN['zeroPool']:
+        save(zero_card(name),'zero_'+name)
     for ch in PIXELS:
         name=str(ord(ch))
         ink=glyph(ch,6)

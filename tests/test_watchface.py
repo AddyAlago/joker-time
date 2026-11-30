@@ -8,6 +8,8 @@ import re
 import sys
 import unittest
 import zipfile
+from copy import deepcopy
+from unittest.mock import patch
 from lxml import etree as E
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -100,6 +102,24 @@ class WatchfaceTests(unittest.TestCase):
         refs=self.tree.xpath('//@resource')
         for ref in refs:
             if not ref.startswith('['):self.assertTrue((resources/f'{ref}.png').exists(),ref)
+
+    def test_native_selection_supports_more_than_nine_custom_zero_images(self):
+        import generate_wff
+        import model
+        configured=deepcopy(DESIGN)
+        configured['zeroPool']=['back']+[f'joker_{i:02}' for i in range(1,26)]
+        scene=E.Element('Scene')
+        with patch.object(generate_wff,'DESIGN',configured):generate_wff.cards(scene)
+        old_tree=self.tree;self.tree=E.ElementTree(scene);seen=set()
+        try:
+            with patch.object(model,'DESIGN',configured):
+                for minute in range(0,1440*3,10):
+                    date=datetime(2026,11,1,tzinfo=timezone.utc)+timedelta(minutes=minute)
+                    actual=self.render_resource(date,2)
+                    self.assertEqual(actual,model.select(date,2)['resource'])
+                    seen.add(actual)
+        finally:self.tree=old_tree
+        self.assertEqual(seen,{'zero_'+name for name in configured['zeroPool']})
 
     def test_installer_is_resource_only_and_has_all_native_metadata(self):
         apk=ROOT/'artifacts/joker-time-debug.apk'

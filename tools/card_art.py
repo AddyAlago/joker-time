@@ -77,14 +77,16 @@ def zero_card(name):
                 d.rectangle((x,y,x+2,y+2),fill='#bbd7bb')
         d.rectangle((9,9,61,85),outline='#bbd7bb',width=1)
     else:
-        # Nine original geometric emblems, rather than game characters.
-        number=int(name.rsplit('_',1)[1])
-        color=['#b75753','#417b87','#8271a1','#a87f32','#4e856c','#92715c','#647ba2','#966d8d','#7e8655'][number-1]
+        # Original geometric emblems for any configured zero-card slot.
+        suffix=name.rsplit('_',1)[-1]
+        number=int(suffix) if suffix.isdigit() else sum(name.encode('utf8'))
+        color=['#b75753','#417b87','#8271a1','#a87f32','#4e856c','#92715c','#647ba2','#966d8d','#7e8655'][(number-1)%9]
         d.rounded_rectangle((5,5,65,89),radius=2,fill=color)
-        sides=number+3
+        sides=3+(number-1)%9
         d.regular_polygon((35,44,22),sides,rotation=number*15,outline='#fffbe8',width=2)
         d.ellipse((26,35,44,53),fill='#fffbe8')
-        label(out,str(number),31,39,scale=2,color=color)
+        caption=str(number);scale=2 if len(caption)==1 else 1
+        label(out,caption,35-(len(caption)*4*scale-scale)//2,39,scale=scale,color=color)
         label(out,'0',31,75,scale=2,color='#fffbe8')
     return out
 

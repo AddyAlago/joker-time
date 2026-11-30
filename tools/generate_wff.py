@@ -45,8 +45,8 @@ def cards(parent):
         group=node(parent,'Group',name=slot['id'],x=slot['x'],y=slot['y'],width=slot['width'],height=slot['height'],angle=slot['angle'])
         event=events[index];salt=slot['salt']
         roll=f'({hash_expression(event,salt,0)} % 100)'
-        treatment=f'({hash_expression(event,salt,1)} % 14)'
-        zero=f'({hash_expression(event,salt,2)} % 10)'
+        treatment=f'({hash_expression(event,salt,1)} % {len(DESIGN["treatments"])-1})'
+        zero=f'({hash_expression(event,salt,2)} % {len(DESIGN["zeroPool"])})'
         def rank_content(p,value,slot=slot,roll=roll,treatment=treatment,zero=zero):
             if value==0:
                 options=[]

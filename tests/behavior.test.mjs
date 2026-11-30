@@ -30,11 +30,11 @@ test('multiple positions may receive modifiers independently',()=>{
   assert.ok(found);
 });
 
-test('zero artwork pool is the back and nine user-supplied zero-card slots',()=>{
-  assert.equal(design.zeroPool.length,10);
-  assert.equal(new Set(design.zeroPool).size,10);
-  assert.ok(design.zeroPool.includes('joker_01'));
-  assert.ok(design.zeroPool.includes('joker_09'));
+test('configured zero artwork pool has unique valid slots and a back',()=>{
+  assert.ok(design.zeroPool.length>0);
+  assert.equal(new Set(design.zeroPool).size,design.zeroPool.length);
+  assert.ok(design.zeroPool.includes('back'));
+  for(const name of design.zeroPool)assert.match(name,/^[a-z][a-z0-9_]*$/);
 });
 
 
@@ -42,4 +42,11 @@ test('Small Blind is AM and Big Blind is PM at period boundaries',()=>{
   for(const [hour,minute,expected] of [[0,0,'am'],[11,59,'am'],[12,0,'pm'],[23,59,'pm']]){
     assert.equal(blindPeriod(new Date(2026,10,30,hour,minute)),expected);
   }
+});
+
+test('expanded custom zero pool can select every configured image',()=>{
+  const expanded={...design,zeroPool:['back',...Array.from({length:25},(_,i)=>`joker_${String(i+1).padStart(2,'0')}`)]};
+  const seen=new Set();
+  for(let minute=0;minute<1440*3;minute+=10)seen.add(selectCard(new Date(2026,10,1,0,minute),2,expanded).resource);
+  assert.deepEqual(seen,new Set(expanded.zeroPool.map(name=>'zero_'+name)));
 });

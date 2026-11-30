@@ -72,6 +72,17 @@ The zero images can be any art you supply; their filenames are slot identifiers.
 They stay fixed until that clock position changes, and a random choice can
 repeat. Missing slots use the original geometric placeholder images.
 
+### Add more than nine zero images
+
+The default pool has nine custom images plus the back, but it is configurable.
+Add entries to `zeroPool` in `assets/design.json`, then provide matching files
+under `assets/local/zeros/`. For example, adding `"joker_10"` and `"joker_11"`
+lets the watch select `zeros/joker_10.png` and `zeros/joker_11.png`. Use unique
+lowercase names containing only letters, numbers, and underscores; keep `back`
+in the pool. Every configured image has an equal chance. Rebuild and reinstall
+after changing the pool. Larger art sets should be checked with the memory
+validator before distribution. No third-party artwork is included or downloaded.
+
 ## Optional modifier artwork
 
 ### AM/PM blind badges

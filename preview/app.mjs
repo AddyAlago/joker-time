@@ -1,7 +1,7 @@
 import {selectCard,displayTime,blindPeriod} from './core.mjs';
 const {design,glyphs} = await fetch('assets.json').then(r=>r.json());
 const path='../watchface/src/main/res/drawable-nodpi/';
-const assetVersion='20261130-6';
+const assetVersion='20261130-7';
 const cache=new Map();
 function asset(name){
   if(!cache.has(name)){const im=new Image();im.src=path+name+'.png?v='+assetVersion;cache.set(name,im);}
@@ -26,6 +26,8 @@ for(const item of design.zeroPool){const o=document.createElement('option');o.va
 function figure(container,name,label){const f=document.createElement('figure'),im=document.createElement('img'),cap=document.createElement('figcaption');im.src=path+name+'.png?v='+assetVersion;im.alt=label;im.loading='lazy';im.width=71;im.height=95;cap.textContent=label;f.append(im,cap);$(container).append(f);}
 for(let rank=1;rank<=12;rank++)figure('ranks',`card_spades_${rank}_standard`,['','Ace',2,3,4,5,6,7,8,9,10,'Jack','Queen'][rank]);
 for(const name of design.zeroPool)figure('jokers','zero_'+name,name.replaceAll('_',' '));
+const zeroCaption=$('jokers').previousElementSibling.querySelector('span');
+if(zeroCaption)zeroCaption.textContent=`1 BACK + ${design.zeroPool.length-1} ZERO IMAGES`;
 for(const treatment of design.treatments)figure('treatments',`card_spades_1_${treatment}`,treatment.replaceAll('_',' '));
 
 function draw(name,x,y,w,h,angle=0,alpha=1){const im=asset(name);if(!im)return;ctx.save();ctx.globalAlpha=alpha;ctx.translate(x+w/2,y+h/2);ctx.rotate(angle*Math.PI/180);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();}
