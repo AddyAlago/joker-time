@@ -22,7 +22,7 @@ def event_minute(date, slot):
     if slot == 'tens': return minute-date.minute % 10
     return minute
 
-def select(date, index, chance=35):
+def select(date, index, chance=35, frequencies=None):
     slot=DESIGN['slots'][index]
     values=[date.hour % 12 or 12,date.minute//10,date.minute%10]
     value=values[index]
@@ -32,8 +32,10 @@ def select(date, index, chance=35):
         choice=random_word(event,salt,2) % len(DESIGN['zeroPool'])
         return {'value':0,'treatment':'standard','resource':'zero_'+DESIGN['zeroPool'][choice]}
     treatment='standard'
-    if random_word(event,salt,0) % 100 < chance:
-        treatment=DESIGN['treatments'][1+random_word(event,salt,1) % (len(DESIGN['treatments'])-1)]
+    candidate=DESIGN['treatments'][1+random_word(event,salt,1) % (len(DESIGN['treatments'])-1)]
+    limit={'off':0,'rare':10,'normal':35,'frequent':70,'maximum':100}.get((frequencies or {}).get(candidate),chance)
+    if random_word(event,salt,0) % 100 < limit:
+        treatment=candidate
     return {'value':value,'treatment':treatment,'resource':f"card_{slot['suit']}_{value}_{treatment}"}
 
 def hash_expression(event,salt,channel):

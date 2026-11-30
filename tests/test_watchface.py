@@ -21,11 +21,12 @@ class WatchfaceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tree=E.parse(str(ROOT/'watchface/src/main/res/raw/watchface.xml'))
 
-    def render_resource(self,date,index,modifiers=True):
+    def render_resource(self,date,index,modifiers=True,frequencies=None):
         group_name="BlindPeriod" if index=="blind" else DESIGN["slots"][index]["id"]
         group=self.tree.find(f".//Group[@name='{group_name}']")
         values={'UTC_TIMESTAMP':date.timestamp()*1000,'MINUTE':date.minute,'HOUR_0_23':date.hour,
                 'HOUR_1_12':date.hour%12 or 12,'CONFIGURATION.modifiers':'TRUE' if modifiers else 'FALSE'}
+        values.update({'CONFIGURATION.frequency_'+kind:(frequencies or {}).get(kind,'normal') for kind in DESIGN['treatments'][1:]})
         def evaluate(expr):
             expr=re.sub(r'\[([^]]+)\]',lambda m:repr(values[m[1]]),expr)
             expr=expr.replace('&&',' and ').replace('||',' or ')
@@ -49,6 +50,30 @@ class WatchfaceTests(unittest.TestCase):
             date=start+timedelta(minutes=minute,seconds=27)
             for index in range(3):
                 self.assertEqual(self.render_resource(date,index),select(date,index)['resource'],(date,index))
+
+    def test_individual_frequency_settings(self):
+        kinds=DESIGN['treatments'][1:]
+        self.assertEqual(len(self.tree.findall('./UserConfigurations/ListConfiguration')),len(kinds))
+        start=datetime(2026,11,30,tzinfo=timezone.utc)
+        configurations=[dict.fromkeys(kinds,'off'),dict.fromkeys(kinds,'maximum'),
+                        {kind:['off','rare','normal','frequent','maximum'][i%5] for i,kind in enumerate(kinds)}]
+        for frequencies in configurations:
+            for minute in range(180):
+                date=start+timedelta(minutes=minute)
+                for index in range(3):
+                    expected=select(date,index,frequencies=frequencies)
+                    self.assertEqual(self.render_resource(date,index,frequencies=frequencies),expected['resource'])
+                    if expected['value'] and all(v=='off' for v in frequencies.values()):
+                        self.assertEqual(expected['treatment'],'standard')
+                    if expected['value'] and all(v=='maximum' for v in frequencies.values()):
+                        self.assertNotEqual(expected['treatment'],'standard')
+        # Changing one type cannot suppress or promote any other type.
+        for minute in range(1440):
+            date=start+timedelta(minutes=minute)
+            before=select(date,2,chance=100)
+            after=select(date,2,chance=100,frequencies={'gold':'off'})
+            if before['treatment']!='gold':self.assertEqual(before,after)
+            elif before['value']:self.assertEqual(after['treatment'],'standard')
 
     def test_treatments_hold_until_each_digit_changes(self):
         start=datetime(2026,11,30,10,0,tzinfo=timezone.utc)

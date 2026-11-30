@@ -22,6 +22,7 @@
         <div class="field"><label for="time">Preview time</label><input id="time" type="time" value="10:05:27" step="1"></div>
         <div class="button-row"><button id="minute">+1 minute</button><button id="hour">+1 hour</button><button id="zeros">Show zeros</button></div>
         <div class="field"><label for="chance">Modifier chance <output id="chance-label">35%</output></label><input id="chance" type="range" min="0" max="100" value="35"></div>
+        <details><summary>Individual augment frequencies</summary><div id="frequencies"></div><p class="note">Normal preserves the original rate. Maximum is about 7.1% of nonzero cards for that type; zero artwork is unaffected.</p></details>
         <div class="field"><label for="finish">Inspect a treatment</label><select id="finish"><option value="random">Random, independently per card</option></select></div>
         <div class="field"><label for="zero">Zero artwork</label><select id="zero"><option value="random">Random back / Joker</option></select></div>
         <label class="toggle"><input id="compact" type="checkbox"><span>Compact complications</span><small>Compare layouts</small></label>
@@ -34,6 +35,6 @@
     <section class="collection"><div class="section-heading"><div><div class="eyebrow">THE WILD CARDS</div><h2>Make zero your own.</h2></div><span>1 BACK + 9 CUSTOM SLOTS</span></div><div id="jokers" class="card-grid jokers"></div></section>
     <section class="collection"><div class="section-heading"><div><div class="eyebrow">A LUCKY DRAW</div><h2>Static card treatments.</h2></div><span>NO STONE · NO NEGATIVE</span></div><div id="treatments" class="card-grid treatments"></div></section>
   </main><footer>Joker Time · Personal watch face project <span>Original placeholder deck ? Bring your own artwork</span></footer>
-  <script type="module" src="app.mjs?v=compact-implemented-1"></script>
+  <script type="module" src="app.mjs?v=augment-settings-1"></script>
 </body>
 </html>
