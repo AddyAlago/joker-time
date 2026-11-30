@@ -99,7 +99,7 @@ def main():
     for kind in DESIGN['treatments'][1:]:
         setting=node(config,'ListConfiguration',id='frequency_'+kind,displayName='@string/frequency_'+kind,defaultValue='normal')
         for option in ['off','rare','normal','frequent','maximum']:
-            node(setting,'ListOption',id=option,displayName='@string/frequency_'+option)
+            node(setting,'ListOption',id=option,displayName=f'@string/frequency_{kind}_{option}')
     fonts=node(root,'BitmapFonts');font=node(fonts,'BitmapFont',name='pixel')
     from make_assets import PIXELS
     for char,rows in PIXELS.items():

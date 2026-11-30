@@ -54,6 +54,14 @@ class WatchfaceTests(unittest.TestCase):
     def test_individual_frequency_settings(self):
         kinds=DESIGN['treatments'][1:]
         self.assertEqual(len(self.tree.findall('./UserConfigurations/ListConfiguration')),len(kinds))
+        strings=E.parse(str(ROOT/'watchface/src/main/res/values/strings.xml'))
+        labels={item.get('name'):item.text for item in strings.findall('string')}
+        for setting in self.tree.findall('./UserConfigurations/ListConfiguration'):
+            kind=setting.get('id').removeprefix('frequency_')
+            for option in setting.findall('ListOption'):
+                label=labels[option.get('displayName').removeprefix('@string/')]
+                self.assertIn(kind.replace('_',' ').title(),label)
+                self.assertIn(option.get('id').title(),label)
         start=datetime(2026,11,30,tzinfo=timezone.utc)
         configurations=[dict.fromkeys(kinds,'off'),dict.fromkeys(kinds,'maximum'),
                         {kind:['off','rare','normal','frequent','maximum'][i%5] for i,kind in enumerate(kinds)}]
