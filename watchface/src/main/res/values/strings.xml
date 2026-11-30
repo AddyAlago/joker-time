@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Joker Time</string>
+    <string name="modifiers">Random card treatments</string>
+    <string name="complication_1">Left complication</string>
+    <string name="complication_2">Center complication</string>
+    <string name="complication_3">Right complication</string>
+</resources>

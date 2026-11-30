@@ -1,0 +1,81 @@
+"""Render the actual production resources, not an AI concept image."""
+from datetime import datetime
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+from model import ROOT, DESIGN, select
+from make_assets import OUT, pixel_text
+
+def place(canvas,name,box,angle=0):
+    x,y,w,h=box
+    im=Image.open(OUT/f'{name}.png').convert('RGBA').resize((w,h),Image.Resampling.NEAREST)
+    if angle:
+        im=im.rotate(-angle,Image.Resampling.NEAREST,expand=True)
+        x-=round((im.width-w)/2);y-=round((im.height-h)/2)
+    canvas.alpha_composite(im,(x,y))
+
+def face(date,ambient=False,forced=None):
+    im=Image.new('RGBA',(450,450),'black')
+    time=f'{date.hour%12 or 12}:{date.minute:02}'
+    if ambient:
+        txt=pixel_text(time,10,'#c4c5bc');im.alpha_composite(txt,((450-txt.width)//2,192))
+    else:
+        place(im,'felt_crt',(0,0,450,450))
+        for i,slot in enumerate(DESIGN['slots']):
+            card=select(date,i)
+            if forced and card['value']:
+                card['resource']=f"card_{slot['suit']}_{card['value']}_{forced}"
+            place(im,card['resource'],(slot['x'],slot['y'],slot['width'],slot['height']),slot['angle'])
+        for name,x,w,angle,txt in [('score_blue',99,122,0,time),('score_red',249,77,0,f'{date.second:02}')]:
+            panel=Image.open(OUT/f'{name}.png').convert('RGBA')
+            letters=pixel_text(txt,5)
+            shadow=pixel_text(txt,5,'#304c88' if name=='score_blue' else '#783e29')
+            panel.alpha_composite(shadow,((w-letters.width)//2+1,12))
+            panel.alpha_composite(letters,((w-letters.width)//2-2,9))
+            rotated=panel.rotate(-angle,Image.Resampling.NEAREST,expand=True)
+            im.alpha_composite(rotated,(x-(rotated.width-w)//2,70-(rotated.height-49)//2))
+        place(im,'score_times',(227,81,15,21))
+        place(im,'plus_one',(329,50,43,43))
+        for i,c in enumerate(DESIGN['complications']):
+            x,y=c['x'],c['y'];place(im,'complication_ring',(x,y,72,72))
+            d=ImageDraw.Draw(im)
+            if i==0:
+                d.rectangle((x+22,y+14,x+47,y+27),outline='#eee5cc',width=2)
+                d.rectangle((x+25,y+17,x+42,y+24),fill='#97d572')
+            elif i==1:
+                d.ellipse((x+25,y+10,x+32,y+25),fill='#eee5cc');d.ellipse((x+37,y+14,x+44,y+29),fill='#eee5cc')
+            else:
+                d.polygon([(x+36,y+29),(x+23,y+17),(x+26,y+12),(x+32,y+12),(x+36,y+16),(x+40,y+12),(x+46,y+12),(x+49,y+17)],fill='#ee4935')
+            txt=pixel_text(['82%','6240','72'][i],3,'#eee5cc');im.alpha_composite(txt,(x+(72-txt.width)//2,y+42))
+    mask=Image.new('L',(450,450));ImageDraw.Draw(mask).ellipse((0,0,449,449),fill=255);im.putalpha(mask)
+    return im
+
+def main():
+    date=datetime(2026,11,30,10,5,27).astimezone()
+    active=face(date);active.save(OUT/'preview.png')
+    active.save(ROOT/'artifacts/watchface-preview.png')
+    face(date,ambient=True).save(ROOT/'artifacts/always-on-preview.png')
+    board=Image.new('RGB',(1470,550),'#101814');d=ImageDraw.Draw(board)
+    cases=[('10:05 — JOKER ZERO',date),('11:00 — TWO ZERO CARDS',date.replace(hour=11,minute=0)),('12:59 — QUEEN HOUR',date.replace(hour=12,minute=59))]
+    for i,(label,t) in enumerate(cases):
+        f=face(t);board.paste(f,(i*490+20,50),f);d.text((i*490+30,515),label,fill='#eee8d3')
+    board.save(ROOT/'artifacts/time-examples.png')
+    # Full review sheet of every treatment on the actual five-of-hearts assets.
+    board=Image.new('RGB',(1100,410),'#101814');d=ImageDraw.Draw(board)
+    for i,treatment in enumerate(DESIGN['treatments']):
+        x=(i%8)*137+15;y=(i//8)*200+10
+        card=Image.open(OUT/f'card_hearts_5_{treatment}.png').resize((106,142),Image.Resampling.NEAREST)
+        board.paste(card,(x,y),card);d.text((x,y+151),treatment.replace('_',' '),fill='#eee8d3')
+    board.save(ROOT/'artifacts/treatments.png')
+    board=Image.new('RGB',(1080,285),'#101814');d=ImageDraw.Draw(board)
+    label_font=ImageFont.load_default(size=16)
+    for i,treatment in enumerate(['mult','foil','holographic']):
+        d.text((i*360+25,15),treatment.upper(),font=label_font,fill='#eee8d3')
+        for j,rank in enumerate([1,5]):
+            card=Image.open(OUT/f'card_spades_{rank}_{treatment}.png').resize((142,190),Image.Resampling.NEAREST)
+            x=i*360+j*160+25
+            board.paste(card,(x,50),card)
+            d.text((x,252),'ACE' if rank==1 else 'FIVE',font=label_font,fill='#9fae9f')
+    board.save(ROOT/'artifacts/corrected-layers.png')
+    print('Rendered production artwork previews.')
+
+if __name__=='__main__':main()

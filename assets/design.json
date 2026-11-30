@@ -1,0 +1,93 @@
+{
+  "name": "Joker Time",
+  "size": 450,
+  "modifierChance": 35,
+  "prime": 2147483647,
+  "treatments": [
+    "standard",
+    "bonus",
+    "mult",
+    "wild",
+    "glass",
+    "steel",
+    "gold",
+    "lucky",
+    "foil",
+    "holographic",
+    "polychrome",
+    "gold_seal",
+    "red_seal",
+    "blue_seal",
+    "purple_seal"
+  ],
+  "zeroPool": [
+    "back",
+    "joker_01",
+    "joker_02",
+    "joker_03",
+    "joker_04",
+    "joker_05",
+    "joker_06",
+    "joker_07",
+    "joker_08",
+    "joker_09"
+  ],
+  "slots": [
+    {
+      "id": "hour",
+      "suit": "spades",
+      "x": 53,
+      "y": 143,
+      "width": 110,
+      "height": 147,
+      "angle": -7,
+      "salt": 137
+    },
+    {
+      "id": "tens",
+      "suit": "hearts",
+      "x": 170,
+      "y": 137,
+      "width": 110,
+      "height": 147,
+      "angle": 0,
+      "salt": 941
+    },
+    {
+      "id": "ones",
+      "suit": "diamonds",
+      "x": 287,
+      "y": 143,
+      "width": 110,
+      "height": 147,
+      "angle": 7,
+      "salt": 1877
+    }
+  ],
+  "complications": [
+    {
+      "id": 1,
+      "name": "Left",
+      "x": 100,
+      "y": 323,
+      "size": 72,
+      "provider": "WATCH_BATTERY"
+    },
+    {
+      "id": 2,
+      "name": "Center",
+      "x": 189,
+      "y": 343,
+      "size": 72,
+      "provider": "STEP_COUNT"
+    },
+    {
+      "id": 3,
+      "name": "Right",
+      "x": 278,
+      "y": 323,
+      "size": 72,
+      "provider": "HEART_RATE"
+    }
+  ]
+}

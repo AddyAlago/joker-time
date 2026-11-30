@@ -1,0 +1,29 @@
+name: Check source-only build
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements.txt
+      - name: Generate only original placeholders
+        run: |
+          mkdir -p artifacts
+          python tools/make_assets.py
+          python tools/generate_wff.py
+          python tools/render_preview.py
+      - run: python -m unittest discover -s tests -v
+      - run: node --test tests/behavior.test.mjs
+      - name: Verify generated and private files remain untracked
+        run: |
+          test -z "$(git ls-files assets/local assets/source artifacts watchface/src/main/res/drawable-nodpi watchface/src/main/res/raw preview/assets.json)"

@@ -1,0 +1,109 @@
+"""Behavioral tests for the generated WFF, not just its Python generator."""
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import json
+import math
+import re
+import sys
+import unittest
+import zipfile
+from lxml import etree as E
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tools'))
+from model import DESIGN,select
+
+class WatchfaceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tree=E.parse(str(ROOT/'watchface/src/main/res/raw/watchface.xml'))
+
+    def render_resource(self,date,index,modifiers=True):
+        group=self.tree.find(f".//Group[@name='{DESIGN['slots'][index]['id']}']")
+        values={'UTC_TIMESTAMP':date.timestamp()*1000,'MINUTE':date.minute,
+                'HOUR_1_12':date.hour%12 or 12,'CONFIGURATION.modifiers':'TRUE' if modifiers else 'FALSE'}
+        def evaluate(expr):
+            expr=re.sub(r'\[([^]]+)\]',lambda m:repr(values[m[1]]),expr)
+            expr=expr.replace('&&',' and ').replace('||',' or ')
+            return eval(expr,{'__builtins__':{}},{'floor':math.floor})
+        def descend(node):
+            if node.tag=='Image':return node.get('resource')
+            if node.tag=='Condition':
+                expressions={x.get('name'):x.text for x in node.find('Expressions')}
+                for compare in node.findall('Compare'):
+                    if evaluate(expressions[compare.get('expression')]):return descend(compare)
+                return descend(node.find('Default'))
+            for child in node:
+                if child.tag in ['PartImage','Image','Condition','Compare','Default']:
+                    result=descend(child)
+                    if result:return result
+        return descend(group)
+
+    def test_generated_wff_matches_model_across_full_day(self):
+        start=datetime(2026,11,30,tzinfo=timezone(timedelta(hours=-5)))
+        for minute in range(1440):
+            date=start+timedelta(minutes=minute,seconds=27)
+            for index in range(3):
+                self.assertEqual(self.render_resource(date,index),select(date,index)['resource'],(date,index))
+
+    def test_treatments_hold_until_each_digit_changes(self):
+        start=datetime(2026,11,30,10,0,tzinfo=timezone.utc)
+        for minute in range(60):
+            date=start+timedelta(minutes=minute)
+            for index in range(3):
+                first=select(date,index)
+                self.assertEqual(first,select(date+timedelta(seconds=59),index))
+                if index==0:self.assertEqual(first,select(start,index))
+                if index==1:self.assertEqual(first,select(start+timedelta(minutes=(minute//10)*10),index))
+
+    def test_boundaries_and_non_whole_hour_timezones(self):
+        for offset in [-5,5.5,5.75]:
+            zone=timezone(timedelta(hours=offset))
+            for hour in [0,11,12,23]:
+                date=datetime(2026,11,30,hour,59,59,tzinfo=zone)
+                after=date+timedelta(seconds=1)
+                self.assertEqual([select(after,i)['value'] for i in range(3)],[(after.hour%12 or 12),0,0])
+                for index in range(3):self.assertEqual(self.render_resource(after,index),select(after,index)['resource'])
+
+    def test_all_zero_art_and_treatments_are_reachable(self):
+        zeros=set();treatments=set();modified=0;total=0
+        date=datetime(2026,11,1,tzinfo=timezone.utc)
+        for minute in range(60*24*7):
+            current=date+timedelta(minutes=minute)
+            for index in range(3):
+                card=select(current,index)
+                if card['value']==0:zeros.add(card['resource'][5:])
+                else:
+                    treatments.add(card['treatment']);total+=1
+                    modified+=card['treatment']!='standard'
+        self.assertEqual(zeros,set(DESIGN['zeroPool']))
+        self.assertEqual(treatments,set(DESIGN['treatments']))
+        self.assertLess(abs(modified/total-.35),.035)
+        self.assertNotIn('negative',treatments);self.assertNotIn('stone',treatments)
+
+    def test_modifier_setting_does_not_disable_zero_jokers(self):
+        for hour in range(24):
+            date=datetime(2026,11,30,hour,5,tzinfo=timezone.utc)
+            for index in [0,2]:
+                self.assertTrue(self.render_resource(date,index,False).endswith('_standard'))
+            self.assertEqual(self.render_resource(date,1,False),select(date,1)['resource'])
+
+    def test_all_resource_references_exist(self):
+        resources=ROOT/'watchface/src/main/res/drawable-nodpi'
+        refs=self.tree.xpath('//@resource')
+        for ref in refs:
+            if not ref.startswith('['):self.assertTrue((resources/f'{ref}.png').exists(),ref)
+
+    def test_installer_is_resource_only_and_has_all_native_metadata(self):
+        apk=ROOT/'artifacts/joker-time-debug.apk'
+        if not apk.exists():self.skipTest('Run python tools/build.py to test the compiled APK.')
+        with zipfile.ZipFile(apk) as package:
+            files=package.namelist()
+            self.assertNotIn('classes.dex',files)
+            self.assertIn('res/raw/watchface.xml',files)
+            self.assertIn('res/xml/watch_face_info.xml',files)
+        self.assertEqual(len(self.tree.findall('.//ComplicationSlot')),3)
+        self.assertIsNotNone(self.tree.find(".//AnimationController[@play='ON_NEXT_SECOND']"))
+
+if __name__=='__main__':unittest.main(verbosity=2)

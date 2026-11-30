@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Joker Time — watch face preview</title>
+  <link rel="icon" href="../watchface/src/main/res/drawable-nodpi/plus_one.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><a class="brand" href="#">J<span>♦</span>T</a><span class="eyebrow">A LITTLE LUCK. EVERY MINUTE.</span><span class="version">PIXEL WATCH · ROUND</span></header>
+  <main>
+    <section class="intro"><div class="eyebrow">YOUR NEXT HAND</div><h1>Joker Time<span>♠</span></h1><p>Three cards. One clock. A different hand as the day unfolds.</p></section>
+    <section class="workspace" aria-label="Watch face preview">
+      <div class="watch-area">
+        <div class="strap top"></div><div class="strap bottom"></div>
+        <div class="watch"><canvas id="face" width="900" height="900" aria-label="Live three-card watch face"></canvas><div class="crown"></div></div>
+        <div class="watch-caption"><span class="live-dot"></span><span id="mode-label">LIVE PREVIEW</span><span class="divider">/</span><span id="time-label"></span></div>
+      </div>
+      <aside class="controls">
+        <div class="eyebrow">THE TABLE</div><h2>Deal it your way.</h2>
+        <div class="field"><label for="mode">Clock</label><select id="mode"><option value="live">Live time</option><option value="demo">Set a time</option></select></div>
+        <div class="field"><label for="time">Preview time</label><input id="time" type="time" value="10:05:27" step="1"></div>
+        <div class="button-row"><button id="minute">+1 minute</button><button id="hour">+1 hour</button><button id="zeros">Show zeros</button></div>
+        <div class="field"><label for="chance">Modifier chance <output id="chance-label">35%</output></label><input id="chance" type="range" min="0" max="100" value="35"></div>
+        <div class="field"><label for="finish">Inspect a treatment</label><select id="finish"><option value="random">Random, independently per card</option></select></div>
+        <div class="field"><label for="zero">Zero artwork</label><select id="zero"><option value="random">Random back / Joker</option></select></div>
+        <label class="toggle"><input id="ambient" type="checkbox"><span>Always-on display</span><small>Low-power view</small></label>
+        <div class="hand" id="hand" aria-live="polite"></div>
+        <p class="note">Each card holds its artwork until its value changes. Complication values here are samples; on the watch, you choose real data sources.</p>
+      </aside>
+    </section>
+    <section class="collection"><div class="section-heading"><div><div class="eyebrow">THE DECK</div><h2>Every hour has a face.</h2></div><span>A–Q / 1–12</span></div><div id="ranks" class="card-grid ranks"></div></section>
+    <section class="collection"><div class="section-heading"><div><div class="eyebrow">THE WILD CARDS</div><h2>Make zero your own.</h2></div><span>1 BACK + 9 CUSTOM SLOTS</span></div><div id="jokers" class="card-grid jokers"></div></section>
+    <section class="collection"><div class="section-heading"><div><div class="eyebrow">A LUCKY DRAW</div><h2>Static card treatments.</h2></div><span>NO STONE · NO NEGATIVE</span></div><div id="treatments" class="card-grid treatments"></div></section>
+  </main><footer>Joker Time · Personal watch face project <span>Original placeholder deck ? Bring your own artwork</span></footer>
+  <script type="module" src="app.mjs?v=5"></script>
+</body>
+</html>

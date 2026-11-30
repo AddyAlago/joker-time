@@ -1,0 +1,26 @@
+# User artwork stays local, including nested files and copied source material.
+assets/local/
+assets/source/
+assets/sources.json
+# All generated watch resources, screenshots, packages and signing material.
+watchface/src/main/res/drawable-nodpi/
+watchface/src/main/res/raw/
+preview/assets.json
+artifacts/
+build/
+**/build/
+.gradle/
+.playwright-mcp/
+tools/vendor/
+__pycache__/
+*.pyc
+*.apk
+*.aab
+*.keystore
+*.jks
+*.idsig
+.env
+.env.*
+local.properties
+node_modules/
+.DS_Store

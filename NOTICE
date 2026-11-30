@@ -1,0 +1,10 @@
+The source code and original procedural placeholder artwork in this project
+are provided under the MIT License in LICENSE.
+
+The Gradle wrapper (gradlew, gradlew.bat, gradle/wrapper/gradle-wrapper.jar)
+is third-party software from Gradle, distributed under the Apache License 2.0.
+See gradle/LICENSE-wrapper.txt and https://github.com/gradle/gradle.
+
+No Balatro card art, Joker art, reference images, extracted textures, game
+files, or asset-download scripts are included. User-imported artwork is not
+covered by this project's MIT License. Keep its own license and permissions.
