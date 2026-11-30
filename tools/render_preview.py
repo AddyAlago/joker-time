@@ -25,17 +25,19 @@ def face(date,ambient=False,forced=None):
             if forced and card['value']:
                 card['resource']=f"card_{slot['suit']}_{card['value']}_{forced}"
             place(im,card['resource'],(slot['x'],slot['y'],slot['width'],slot['height']),slot['angle'])
-        for name,x,w,angle,txt in [('score_blue',99,122,0,time),('score_red',249,77,0,f'{date.second:02}')]:
-            panel=Image.open(OUT/f'{name}.png').convert('RGBA')
-            letters=pixel_text(txt,5)
-            shadow=pixel_text(txt,5,'#304c88' if name=='score_blue' else '#783e29')
-            panel.alpha_composite(shadow,((w-letters.width)//2+1,12))
-            panel.alpha_composite(letters,((w-letters.width)//2-2,9))
-            rotated=panel.rotate(-angle,Image.Resampling.NEAREST,expand=True)
-            im.alpha_composite(rotated,(x-(rotated.width-w)//2,70-(rotated.height-49)//2))
-        place(im,'score_times',(227,81,15,21))
-        place(im,'blind_am' if date.hour<12 else 'blind_pm',(336,70,44,44))
-        place(im,'plus_one',(272,28,43,43))
+        scores=DESIGN['scoreDisplay']
+        for key,txt in [('blue',time),('red',f'{date.second:02}')]:
+            box=scores[key];w,h,scale=box['width'],box['height'],box['pixelScale']
+            panel=Image.open(OUT/f'score_{key}.png').convert('RGBA')
+            letters=pixel_text(txt,scale)
+            shadow=pixel_text(txt,scale,'#304c88' if key=='blue' else '#783e29')
+            text_x=(w-4-letters.width)//2;text_y=(h-4-letters.height)//2
+            panel.alpha_composite(shadow,(text_x+3,text_y+3))
+            panel.alpha_composite(letters,(text_x,text_y))
+            im.alpha_composite(panel,(box['x'],box['y']))
+        for key,name in [('times','score_times'),('blind','blind_am' if date.hour<12 else 'blind_pm')]:
+            box=scores[key];place(im,name,(box['x'],box['y'],box['width'],box['height']))
+        box=scores['tick'];place(im,'tick_0',(box['x'],box['y'],box['width'],box['height']))
         for i,c in enumerate(DESIGN['complications']):
             x,y=c['x'],c['y'];place(im,'complication_ring',(x,y,72,72))
             d=ImageDraw.Draw(im)

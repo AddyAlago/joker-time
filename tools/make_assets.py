@@ -165,8 +165,9 @@ def main():
         d.line((0,y,450,y),fill='#043323')
         d.line((0,y+1,450,y+1),fill='#073e2b')
     save(bg,'felt_crt')
-    save(panel(122,49,'#668cf0'),'score_blue')
-    save(panel(77,49,'#c96b4b'),'score_red')
+    for key,color in [('blue','#668cf0'),('red','#c96b4b')]:
+        box=DESIGN['scoreDisplay'][key]
+        save(panel(box['width'],box['height'],color),'score_'+key)
     times=Image.new('RGBA',(15,21));d=ImageDraw.Draw(times)
     cross=['10001','10001','01010','00100','01010','10001','10001']
     for y,row in enumerate(cross):

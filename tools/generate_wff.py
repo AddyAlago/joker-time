@@ -43,26 +43,28 @@ def cards(parent):
     events=[f'({absolute} - [MINUTE])',f'({absolute} - ([MINUTE] % 10))',absolute]
     for index,slot in enumerate(DESIGN['slots']):
         group=node(parent,'Group',name=slot['id'],x=slot['x'],y=slot['y'],width=slot['width'],height=slot['height'],angle=slot['angle'])
+        def card_image(parent,resource,slot=slot):
+            return image(parent,resource,width=slot['width'],height=slot['height'])
         event=events[index];salt=slot['salt']
         roll=f'({hash_expression(event,salt,0)} % 100)'
         treatment=f'({hash_expression(event,salt,1)} % {len(DESIGN["treatments"])-1})'
         zero=f'({hash_expression(event,salt,2)} % {len(DESIGN["zeroPool"])})'
-        def rank_content(p,value,slot=slot,roll=roll,treatment=treatment,zero=zero):
+        def rank_content(p,value,slot=slot,roll=roll,treatment=treatment,zero=zero,card_image=card_image):
             if value==0:
                 options=[]
                 for i,item in enumerate(DESIGN['zeroPool']):
-                    options.append((f'{zero} == {i}',lambda b,item=item:image(b,'zero_'+item)))
-                condition(p,options,lambda b:image(b,'zero_back'))
+                    options.append((f'{zero} == {i}',lambda b,item=item:card_image(b,'zero_'+item)))
+                condition(p,options,lambda b:card_image(b,'zero_back'))
                 return
             resource=f"card_{slot['suit']}_{value}_"
             options=[]
             for i,kind in enumerate(DESIGN['treatments'][1:]):
                 options.append((f'[CONFIGURATION.modifiers] == "TRUE" && {roll} < 35 && {treatment} == {i}',
-                                lambda b,kind=kind:image(b,resource+kind)))
-            condition(p,options,lambda b:image(b,resource+'standard'))
+                                lambda b,kind=kind:card_image(b,resource+kind)))
+            condition(p,options,lambda b:card_image(b,resource+'standard'))
         possible=range(1,13) if index==0 else range(0,6) if index==1 else range(0,10)
         branches=[(f'{values[index]} == {v}',lambda b,v=v:rank_content(b,v)) for v in possible]
-        condition(group,branches,lambda b:image(b,'zero_back'))
+        condition(group,branches,lambda b:card_image(b,'zero_back'))
 
 def complication(scene,config):
     s=config['size']
@@ -97,16 +99,20 @@ def main():
     hidden_in_ambient(active)
     image(active,'felt_crt',width=450,height=450)
     cards(active)
-    for name,x,y,w,angle,fmt in [('score_blue',99,70,122,0,'h:mm'),('score_red',249,70,77,0,'ss')]:
-        g=node(active,'Group',name=name,x=x,y=y,width=w,height=49,angle=angle)
-        image(g,name,width=w,height=49)
-        digital(g,8,11,w-13,32,fmt,30,color='#ff304c88' if name=='score_blue' else '#ff783e29')
-        digital(g,5,8,w-13,32,fmt,30)
-    image(active,'score_times',x=227,y=81,width=15,height=21)
-    blind=node(active,'Group',name='BlindPeriod',x=336,y=70,width=44,height=44)
-    condition(blind,[('[HOUR_0_23] < 12',lambda p:image(p,'blind_am',width=44,height=44))],
-              lambda p:image(p,'blind_pm',width=44,height=44))
-    tick=node(active,'PartAnimatedImage',x=270,y=8,width=50,height=65)
+    scores=DESIGN['scoreDisplay']
+    for key,fmt in [('blue','h:mm'),('red','ss')]:
+        box=scores[key];w,h,size=box['width'],box['height'],box['fontSize']
+        g=node(active,'Group',name='score_'+key,x=box['x'],y=box['y'],width=w,height=h)
+        image(g,'score_'+key,width=w,height=h)
+        text_y=(h-4-size)//2
+        digital(g,7,text_y+3,w-12,size+4,fmt,size,color='#ff304c88' if key=='blue' else '#ff783e29')
+        digital(g,4,text_y,w-12,size+4,fmt,size)
+    image(active,'score_times',**scores['times'])
+    box=scores['blind']
+    blind=node(active,'Group',name='BlindPeriod',**box)
+    condition(blind,[('[HOUR_0_23] < 12',lambda p:image(p,'blind_am',width=box['width'],height=box['height']))],
+              lambda p:image(p,'blind_pm',width=box['width'],height=box['height']))
+    tick=node(active,'PartAnimatedImage',**scores['tick'])
     node(tick,'AnimationController',play='ON_NEXT_SECOND',repeat='FALSE',loopCount=1,beforePlaying='HIDE',afterPlaying='HIDE')
     sequence=node(tick,'SequenceImages',frameRate=15,loopCount=1)
     for frame in range(10):node(sequence,'Image',resource=f'tick_{frame}')

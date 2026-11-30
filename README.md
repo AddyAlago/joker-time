@@ -10,6 +10,20 @@ You can supply your own PNG artwork locally. There is no asset downloader.
 
 ![Original placeholder deck on the watch face](docs/images/placeholder-preview.png)
 
+## Readability experiment
+
+This branch previews larger cards and a larger time display. Cards grow from
+110 × 147 to **140 × 187** virtual pixels, and their lower edges extend behind
+the complications. Native score digits grow from 30 to **40**. The complication
+positions and always-on display stay the same.
+
+![Before and after the readability experiment](docs/images/readability-comparison.png)
+
+Positions and sizes for cards, counters, multiplier, blind badge, and tick
+animation are defined in `assets/design.json`. The native XML generator, image
+renderer, and browser preview use that shared layout. This is an experimental
+layout for review; the comparison uses only original placeholder artwork.
+
 ## Installation and artwork guides
 
 - **[Install on your watch](docs/INSTALL.md)**: download, build, pair over Wi-Fi,

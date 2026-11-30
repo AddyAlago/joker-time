@@ -1,7 +1,7 @@
 import {selectCard,displayTime,blindPeriod} from './core.mjs';
 const {design,glyphs} = await fetch('assets.json').then(r=>r.json());
 const path='../watchface/src/main/res/drawable-nodpi/';
-const assetVersion='20261130-7';
+const assetVersion='readability-1';
 const cache=new Map();
 function asset(name){
   if(!cache.has(name)){const im=new Image();im.src=path+name+'.png?v='+assetVersion;cache.set(name,im);}
@@ -37,7 +37,7 @@ function pixels(text,cx,y,scale,color='#f9f4e2'){
   ctx.fillStyle=color;
   [...text].forEach((ch,i)=>{(glyphs[ch]||[]).forEach((row,ry)=>[...row].forEach((on,rx)=>{if(on==='1')ctx.fillRect(Math.round(x+rx*scale),Math.round(y+ry*scale),scale,scale);}));x+=widths[i]+scale;});
 }
-function score(name,x,w,angle,text){ctx.save();ctx.translate(x+w/2,94.5);ctx.rotate(angle*Math.PI/180);draw(name,-w/2,-24.5,w,49);pixels(text,3,-12,5,name==='score_blue'?'#304c88':'#783e29');pixels(text,0,-15,5);ctx.restore();}
+function score(key,text){const box=design.scoreDisplay[key];const {x,y,width:w,height:h,pixelScale:scale}=box;draw('score_'+key,x,y,w,h);const cx=x+(w-4)/2,ty=y+(h-4-scale*5)/2;pixels(text,cx+3,ty+3,scale,key==='blue'?'#304c88':'#783e29');pixels(text,cx,ty,scale);}
 function icon(type,x,y){ctx.save();ctx.translate(x,y);ctx.fillStyle='#ede5ca';if(type==='battery'){ctx.strokeStyle='#eee5cc';ctx.lineWidth=2;ctx.strokeRect(-13,-7,25,14);ctx.fillRect(13,-3,3,6);ctx.fillStyle='#97d572';ctx.fillRect(-10,-4,17,8);}else if(type==='steps'){ctx.save();ctx.rotate(-.35);ctx.beginPath();ctx.ellipse(-5,-2,4,8,0,0,7);ctx.ellipse(6,2,4,8,0,0,7);ctx.fill();ctx.restore();}else{ctx.fillStyle='#ef4935';ctx.beginPath();ctx.moveTo(0,10);ctx.bezierCurveTo(-25,-6,-8,-16,0,-7);ctx.bezierCurveTo(8,-16,25,-6,0,10);ctx.fill();}ctx.restore();}
 function render(now){
   const date=chosenDate(now);ctx.clearRect(0,0,450,450);ctx.fillStyle='#000';ctx.fillRect(0,0,450,450);
@@ -51,10 +51,9 @@ function render(now){
   else{
     draw('felt_crt',0,0,450,450);
     design.slots.forEach((slot,i)=>draw(selected[i].resource,slot.x,slot.y,slot.width,slot.height,slot.angle));
-    score('score_blue',99,122,0,displayTime(date));score('score_red',249,77,0,String(date.getSeconds()).padStart(2,'0'));
-    draw('score_times',227,81,15,21);
-    draw('blind_'+blindPeriod(date),336,70,44,44);
-    const frame=Math.floor(date.getMilliseconds()/1000*15);if(frame<10)draw(`tick_${frame}`,270,8,50,65);
+    score('blue',displayTime(date));score('red',String(date.getSeconds()).padStart(2,'0'));
+    for(const [key,name] of [['times','score_times'],['blind','blind_'+blindPeriod(date)]]){const box=design.scoreDisplay[key];draw(name,box.x,box.y,box.width,box.height);}
+    const frame=Math.floor(date.getMilliseconds()/1000*15);if(frame<10){const box=design.scoreDisplay.tick;draw(`tick_${frame}`,box.x,box.y,box.width,box.height);}
     design.complications.forEach((c,i)=>{draw('complication_ring',c.x,c.y,c.size,c.size);icon(['battery','steps','heart'][i],c.x+36,c.y+21);pixels(['82%','6240','72'][i],c.x+36,c.y+42,3);});
   }
   const hand=selected.map((c,i)=>`${['Hour','Minute tens','Minute ones'][i]} · ${c.name}`).join('|');
