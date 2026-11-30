@@ -37,6 +37,9 @@ then replace individual cards when you are ready.
 - Static enhancements, foil/holographic/rainbow finishes, and colored seals.
   One treatment per card; zero images are displayed without extra treatments.
 - Blue time counter × red seconds counter, with a once-per-second +1 animation.
+- The +1 diamond matches the red seconds counter. A Small Blind badge means
+  **AM** and a Big Blind badge means **PM**, switching at noon and midnight.
+  These are period indicators, not game-state counters.
 - Green felt with background-only CRT lines and three real complication slots.
 - Low-power always-on view showing just dim digital time on black.
 
@@ -111,6 +114,11 @@ After adding or editing artwork, rerun `make_assets.py` and refresh the preview.
 Restart the preview server if necessary. To rebuild the APK, run `build.py`.
 
 ### Optional backgrounds, seals, and finished-card overrides
+
+You can also replace the original AM/PM chip badges with local square PNGs:
+`assets/local/blinds/am.png` and `assets/local/blinds/pm.png`. Use **44 × 44 px**
+or **88 × 88 px** RGBA PNGs; they are resized to 44 × 44. These square badges
+are separate from the 71 × 95 card artwork. No third-party badges are bundled.
 
 ```text
 assets/local/

@@ -14,6 +14,7 @@ you want to replace; missing files fall back to those placeholders.
 | Modifier background | Same card canvas | Blank texture with no rank or pips. |
 | Seal | Same card canvas | Transparent overlay, with the seal positioned where it belongs. |
 | Finished-card override | Same card canvas | Complete card with its treatment already applied. |
+| AM/PM blind badge | **44 × 44 px** or **88 × 88 px** | Square RGBA PNG; transparent outside the badge. |
 
 Use **PNG**, preferably **RGBA**. Keep transparent outside corners if desired.
 RGB PNGs are accepted and converted to RGBA. Every image is resized to
@@ -72,6 +73,24 @@ They stay fixed until that clock position changes, and a random choice can
 repeat. Missing slots use the original geometric placeholder images.
 
 ## Optional modifier artwork
+
+### AM/PM blind badges
+
+The badge to the right of the seconds counter shows **Small Blind for AM** and
+**Big Blind for PM**. It changes at midnight and noon using the watch's local
+time. Original procedural badges are included as fallbacks. To supply your own,
+use square PNGs in these slots:
+
+```text
+assets/local/blinds/am.png
+assets/local/blinds/pm.png
+```
+
+Use **44 × 44 px** or **88 × 88 px**, with a transparent background outside the
+chip. Unlike cards, these images are square and are normalized to 44 × 44 px.
+They are hidden in the low-power always-on view.
+
+### Card treatments
 
 ```text
 assets/local/

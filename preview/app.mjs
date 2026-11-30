@@ -1,7 +1,7 @@
-import {selectCard,displayTime} from './core.mjs';
+import {selectCard,displayTime,blindPeriod} from './core.mjs';
 const {design,glyphs} = await fetch('assets.json').then(r=>r.json());
 const path='../watchface/src/main/res/drawable-nodpi/';
-const assetVersion='20261130-5';
+const assetVersion='20261130-6';
 const cache=new Map();
 function asset(name){
   if(!cache.has(name)){const im=new Image();im.src=path+name+'.png?v='+assetVersion;cache.set(name,im);}
@@ -51,15 +51,16 @@ function render(now){
     design.slots.forEach((slot,i)=>draw(selected[i].resource,slot.x,slot.y,slot.width,slot.height,slot.angle));
     score('score_blue',99,122,0,displayTime(date));score('score_red',249,77,0,String(date.getSeconds()).padStart(2,'0'));
     draw('score_times',227,81,15,21);
-    const frame=Math.floor(date.getMilliseconds()/1000*15);if(frame<10)draw(`tick_${frame}`,327,30,50,65);
+    draw('blind_'+blindPeriod(date),336,70,44,44);
+    const frame=Math.floor(date.getMilliseconds()/1000*15);if(frame<10)draw(`tick_${frame}`,270,8,50,65);
     design.complications.forEach((c,i)=>{draw('complication_ring',c.x,c.y,c.size,c.size);icon(['battery','steps','heart'][i],c.x+36,c.y+21);pixels(['82%','6240','72'][i],c.x+36,c.y+42,3);});
   }
   const hand=selected.map((c,i)=>`${['Hour','Minute tens','Minute ones'][i]} · ${c.name}`).join('|');
   if(hand!==lastHand){$('hand').replaceChildren(...hand.split('|').map(t=>{const s=document.createElement('span');s.textContent=t;return s;}));lastHand=hand;}
-  canvas.setAttribute('aria-label',`${displayTime(date)}:${String(date.getSeconds()).padStart(2,'0')}. ${hand}.`);
+  canvas.setAttribute('aria-label',`${displayTime(date)}:${String(date.getSeconds()).padStart(2,'0')} ${blindPeriod(date).toUpperCase()}. ${hand}.`);
   $('time-label').textContent=displayTime(date)+':'+String(date.getSeconds()).padStart(2,'0');
   $('mode-label').textContent=$('ambient').checked?'ALWAYS-ON':$('mode').value==='live'?'LIVE PREVIEW':'DEMO TIME';
-  window.previewState={time:date.toISOString(),cards:selected,ambient:$('ambient').checked};
+  window.previewState={time:date.toISOString(),cards:selected,period:blindPeriod(date),ambient:$('ambient').checked};
   requestAnimationFrame(render);
 }
 syncInput(new Date());requestAnimationFrame(render);

@@ -34,7 +34,8 @@ def face(date,ambient=False,forced=None):
             rotated=panel.rotate(-angle,Image.Resampling.NEAREST,expand=True)
             im.alpha_composite(rotated,(x-(rotated.width-w)//2,70-(rotated.height-49)//2))
         place(im,'score_times',(227,81,15,21))
-        place(im,'plus_one',(329,50,43,43))
+        place(im,'blind_am' if date.hour<12 else 'blind_pm',(336,70,44,44))
+        place(im,'plus_one',(272,28,43,43))
         for i,c in enumerate(DESIGN['complications']):
             x,y=c['x'],c['y'];place(im,'complication_ring',(x,y,72,72))
             d=ImageDraw.Draw(im)

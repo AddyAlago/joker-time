@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {selectCard, displayTime} from '../preview/core.mjs';
+import {selectCard, displayTime, blindPeriod} from '../preview/core.mjs';
 const design=JSON.parse(fs.readFileSync(new URL('../assets/design.json',import.meta.url)));
 
 test('12-hour clock, minute digits, and both zeros at rollover',()=>{
@@ -35,4 +35,11 @@ test('zero artwork pool is the back and nine user-supplied zero-card slots',()=>
   assert.equal(new Set(design.zeroPool).size,10);
   assert.ok(design.zeroPool.includes('joker_01'));
   assert.ok(design.zeroPool.includes('joker_09'));
+});
+
+
+test('Small Blind is AM and Big Blind is PM at period boundaries',()=>{
+  for(const [hour,minute,expected] of [[0,0,'am'],[11,59,'am'],[12,0,'pm'],[23,59,'pm']]){
+    assert.equal(blindPeriod(new Date(2026,10,30,hour,minute)),expected);
+  }
 });

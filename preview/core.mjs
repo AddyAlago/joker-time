@@ -30,3 +30,7 @@ export function selectCard(date, index, design, chance = design.modifierChance) 
 export function displayTime(date) {
   return `${date.getHours()%12 || 12}:${String(date.getMinutes()).padStart(2,'0')}`;
 }
+
+export function blindPeriod(date) {
+  return date.getHours()<12?'am':'pm';
+}

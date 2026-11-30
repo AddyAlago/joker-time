@@ -9,6 +9,7 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import card_art
+from blind_badges import blind_badge
 
 class LocalArtTests(unittest.TestCase):
     def test_missing_pack_builds_original_placeholders(self):
@@ -40,5 +41,14 @@ class LocalArtTests(unittest.TestCase):
                 image=card_art.seal(color)
                 self.assertEqual(image.size,(71,95));self.assertEqual(image.getpixel((0,0))[3],0)
                 self.assertGreater(image.getpixel((27,34))[3],0)
+
+    def test_blind_badges_accept_square_custom_art_and_keep_original_fallbacks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'pm.png'
+            Image.new('RGBA',(88,88),(25,75,125,255)).save(path)
+            badge=blind_badge('pm',path)
+            self.assertEqual(badge.size,(44,44))
+            self.assertEqual(badge.getpixel((22,22)),(25,75,125,255))
+            self.assertNotEqual(blind_badge('am').tobytes(),blind_badge('pm').tobytes())
 
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -20,8 +20,9 @@ class WatchfaceTests(unittest.TestCase):
         cls.tree=E.parse(str(ROOT/'watchface/src/main/res/raw/watchface.xml'))
 
     def render_resource(self,date,index,modifiers=True):
-        group=self.tree.find(f".//Group[@name='{DESIGN['slots'][index]['id']}']")
-        values={'UTC_TIMESTAMP':date.timestamp()*1000,'MINUTE':date.minute,
+        group_name="BlindPeriod" if index=="blind" else DESIGN["slots"][index]["id"]
+        group=self.tree.find(f".//Group[@name='{group_name}']")
+        values={'UTC_TIMESTAMP':date.timestamp()*1000,'MINUTE':date.minute,'HOUR_0_23':date.hour,
                 'HOUR_1_12':date.hour%12 or 12,'CONFIGURATION.modifiers':'TRUE' if modifiers else 'FALSE'}
         def evaluate(expr):
             expr=re.sub(r'\[([^]]+)\]',lambda m:repr(values[m[1]]),expr)
@@ -88,6 +89,11 @@ class WatchfaceTests(unittest.TestCase):
             for index in [0,2]:
                 self.assertTrue(self.render_resource(date,index,False).endswith('_standard'))
             self.assertEqual(self.render_resource(date,1,False),select(date,1)['resource'])
+
+    def test_blind_period_switches_at_noon_and_midnight(self):
+        for hour,minute,expected in [(0,0,'blind_am'),(11,59,'blind_am'),(12,0,'blind_pm'),(23,59,'blind_pm')]:
+            date=datetime(2026,11,30,hour,minute,tzinfo=timezone.utc)
+            self.assertEqual(self.render_resource(date,'blind'),expected)
 
     def test_all_resource_references_exist(self):
         resources=ROOT/'watchface/src/main/res/drawable-nodpi'

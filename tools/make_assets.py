@@ -6,6 +6,7 @@ import json
 import math
 from PIL import Image, ImageDraw, ImageChops
 from card_art import ROOT, ART_DIR, original, background, local_image, JOKERS, RANKS, SUITS
+from blind_badges import blind_badge
 
 OUT = ROOT / 'watchface/src/main/res/drawable-nodpi'
 DESIGN = json.loads((ROOT / 'assets/design.json').read_text())
@@ -174,12 +175,14 @@ def main():
         for x,on in enumerate(row):
             if on=='1':d.rectangle((x*3,y*3,x*3+2,y*3+2),fill='#c96b4b')
     save(times,'score_times')
-    # Small +1: rotated blue square, upright white letters and hard shadow.
+    save(blind_badge('am',ART_DIR/'blinds/am.png'),'blind_am')
+    save(blind_badge('pm',ART_DIR/'blinds/pm.png'),'blind_pm')
+    # Small +1: seconds-colored diamond, upright white letters and hard shadow.
     badge=Image.new('RGBA',(43,43));d=ImageDraw.Draw(badge)
-    d.polygon([(22,3),(42,23),(22,42),(3,23)],fill='#002444')
-    d.polygon([(21,0),(41,20),(21,40),(1,20)],fill='#008dff')
+    d.polygon([(22,3),(42,23),(22,42),(3,23)],fill='#713b2a')
+    d.polygon([(21,0),(41,20),(21,40),(1,20)],fill='#c96b4b')
     text=pixel_text('+1',4)
-    shadow=pixel_text('+1',4,'#30465e')
+    shadow=pixel_text('+1',4,'#783e29')
     badge.alpha_composite(shadow,(10,12));badge.alpha_composite(text,(7,9))
     save(badge,'plus_one')
     for frame in range(10):

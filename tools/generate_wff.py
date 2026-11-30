@@ -103,7 +103,10 @@ def main():
         digital(g,8,11,w-13,32,fmt,30,color='#ff304c88' if name=='score_blue' else '#ff783e29')
         digital(g,5,8,w-13,32,fmt,30)
     image(active,'score_times',x=227,y=81,width=15,height=21)
-    tick=node(active,'PartAnimatedImage',x=327,y=30,width=50,height=65)
+    blind=node(active,'Group',name='BlindPeriod',x=336,y=70,width=44,height=44)
+    condition(blind,[('[HOUR_0_23] < 12',lambda p:image(p,'blind_am',width=44,height=44))],
+              lambda p:image(p,'blind_pm',width=44,height=44))
+    tick=node(active,'PartAnimatedImage',x=270,y=8,width=50,height=65)
     node(tick,'AnimationController',play='ON_NEXT_SECOND',repeat='FALSE',loopCount=1,beforePlaying='HIDE',afterPlaying='HIDE')
     sequence=node(tick,'SequenceImages',frameRate=15,loopCount=1)
     for frame in range(10):node(sequence,'Image',resource=f'tick_{frame}')
